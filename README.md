@@ -16,7 +16,7 @@ Everything runs with **one command**: `run_pipeline.py` (ETL → H1 → H2).
 
 The raw data (≈ 2.4 GB unzipped) is not stored in this repository. Download it from Google Drive:
 
-**<GOOGLE_DRIVE_LINK>** (file: `faers_data.zip`)
+https://drive.google.com/file/d/115-ke0YzQMD8HckqunghPmjkft2eHiEv/view?usp=share_link (file: `faers_data.zip`)
 
 Unzip `faers_data.zip` in the project folder so that the files end up in `data/raw/`. Sub-folders are fine, because the loader searches all of `data/raw/` (file names are case-insensitive). Google Drive may warn that it cannot scan a large file for viruses; choose "Download anyway". Check that these files are there (unzipped `.txt` files):
 
