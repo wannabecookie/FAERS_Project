@@ -1,0 +1,23 @@
+# docker compose build                                  build the image once
+# docker compose run --rm pipeline                     whole project: ETL + H1 + H2
+# docker compose run --rm pipeline python run_all.py   ETL only
+# docker compose up jupyter                            JupyterLab on http://localhost:8888 (token: faers)
+services:
+  pipeline:
+    build: .
+    image: faers-dw:1.0
+    volumes:
+      - ./data/raw:/app/data/raw:ro      # downloaded FAERS + Drugs@FDA files (read-only)
+      - ./mining:/app/mining             # notebooks and their outputs come back to the host
+      - ./warehouse:/data/warehouse      # ETL results come back to the host: faers.duckdb + dq_metrics.csv
+
+  jupyter:
+    image: faers-dw:1.0
+    volumes:
+      - ./data/raw:/app/data/raw:ro
+      - ./mining:/app/mining
+      - ./warehouse:/data/warehouse
+    ports:
+      - "8888:8888"
+    command: ["python", "-m", "jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser",
+              "--allow-root", "--ServerApp.token=faers", "--notebook-dir=/app"]
