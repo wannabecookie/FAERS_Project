@@ -1,0 +1,51 @@
+version: 2
+models:
+  - name: report_base
+    columns:
+      - name: primaryid
+        tests: [unique, not_null]
+      - name: sex
+        tests:
+          - accepted_values: {values: ['M', 'F', 'Unknown']}
+      - name: patient_age_groups
+        tests:
+          - accepted_values: {values: ['I', 'C', 'T', 'A', 'E', 'Unknown']}
+  - name: drug
+    columns:
+      - name: role_cod
+        tests:
+          - accepted_values: {values: ['PS']}   # change with var role_codes
+  - name: dim_drug
+    columns:
+      - name: drug_key
+        tests: [unique, not_null]
+  - name: dim_reaction
+    columns:
+      - name: reaction_key
+        tests: [unique, not_null]
+  - name: dim_patient
+    columns:
+      - name: patient_key
+        tests: [unique, not_null]
+  - name: dim_time
+    columns:
+      - name: time_key
+        tests: [unique, not_null]
+  - name: fact_adverse_event
+    columns:
+      - name: drug_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_drug'), field: drug_key}
+      - name: reaction_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_reaction'), field: reaction_key}
+      - name: patient_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_patient'), field: patient_key}
+      - name: time_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_time'), field: time_key}

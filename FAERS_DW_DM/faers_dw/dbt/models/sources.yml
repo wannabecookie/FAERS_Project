@@ -1,0 +1,10 @@
+version: 2
+sources:
+  - name: staging
+    schema: staging
+    tables:
+      - name: demo
+      - name: drug
+      - name: reac
+      - name: outc
+      - name: fda_product
