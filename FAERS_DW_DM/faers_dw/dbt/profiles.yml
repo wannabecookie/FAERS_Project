@@ -1,8 +1,0 @@
-faers:
-  target: dev
-  outputs:
-    dev:
-      type: duckdb
-      path: ../faers.duckdb
-      schema: main
-      threads: 4
