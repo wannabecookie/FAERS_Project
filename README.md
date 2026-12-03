@@ -16,7 +16,7 @@ Everything runs with **one command**: `run_pipeline.py` (ETL → H1 → H2).
 
 The raw data (≈ 2.4 GB unzipped) is not stored in this repository. Download it from Google Drive:
 
-https://drive.google.com/file/d/115-ke0YzQMD8HckqunghPmjkft2eHiEv/view?usp=share_link (file: `faers_data.zip`)
+**[FAERS_DATA_LINK](https://drive.google.com/file/d/115-ke0YzQMD8HckqunghPmjkft2eHiEv/view?usp=share_link)** (file: `faers_data.zip`)
 
 Unzip `faers_data.zip` in the project folder so that the files end up in `data/raw/`. Sub-folders are fine, because the loader searches all of `data/raw/` (file names are case-insensitive). Google Drive may warn that it cannot scan a large file for viruses; choose "Download anyway". Check that these files are there (unzipped `.txt` files):
 
@@ -69,9 +69,10 @@ What the containers see:
 |---|---|---|
 | `./data/raw` | `/app/data/raw` (read-only) | raw input files |
 | `./mining` | `/app/mining` | notebooks and their results (written back to the host) |
-| volume `warehouse` | `/data/warehouse` | the DuckDB warehouse `faers.duckdb` |
+| `./warehouse` | `/data/warehouse` | ETL results: the DuckDB warehouse `faers.duckdb` + `dq_metrics.csv` |
 
-The warehouse stays in the `warehouse` volume between runs. `docker compose down -v` deletes it.
+The folders `warehouse/` and `mining/output/` do not exist in a fresh copy: the pipeline creates them and fills them with the results.
+Delete them to start from scratch.
 
 ---
 
@@ -94,7 +95,7 @@ python -m ipykernel install --user --name faers --display-name "Python (faers)"
 python run_pipeline.py
 ```
 
-The warehouse is written to `faers.duckdb` in the project folder.
+The warehouse is written to `faers.duckdb` and the data-quality metrics to `dq_metrics.csv`, both in the project folder.
 
 ---
 
@@ -107,6 +108,9 @@ The warehouse is written to `faers.duckdb` in the project folder.
 | 1. ETL | `python run_all.py` | `load_staging.py` → `dbt run nds` → `dbt snapshot` → `dbt run dds` (fact in chunks) → `dbt run dq` → `dbt test`; timings in `dq.etl_run_log`, metrics in `dq_metrics.csv` |
 | 2. H1 | `jupyter nbconvert --execute --inplace h1_signal.ipynb` | `mining/output/h1_*.csv` |
 | 3. H2 | `jupyter nbconvert --execute --inplace h2_serious.ipynb` | `mining/output/h2_*.csv`, `h2_xgb_model.json` |
+| 4. Figures | `python export_figures.py` | every chart of both notebooks as PNG in `mining/output/figures/` (e.g. `h2_04_b1-1-loss-curve.png`) |
+
+After running a notebook by hand in Jupyter, save it and run `python export_figures.py` to refresh the PNG files.
 
 Expected outputs and run times on a 16-core laptop (16 GB RAM):
 
@@ -128,9 +132,10 @@ Results are reproducible: every random step uses seed `42`, and package versions
 config.py              settings (years, paths, number of fact chunks)
 load_staging.py        raw files -> staging schema
 run_all.py             ETL: staging + dbt models, snapshot, data quality, tests
-run_pipeline.py        whole project: ETL + H1 + H2
+run_pipeline.py        whole project: ETL + H1 + H2 + figure export
+export_figures.py      charts of the executed notebooks -> mining/output/figures/*.png
 dbt/                   dbt project (models nds/, dds/, dq/; snapshots/; macros/; tests/)
-mining/                h1_signal.ipynb, h2_serious.ipynb, output/
+mining/                h1_signal.ipynb, h2_serious.ipynb, output/ (CSV, model, figures/)
 report/                project report (Word)
 Dockerfile, docker-compose.yml, requirements.txt, environment.yml
 ```
